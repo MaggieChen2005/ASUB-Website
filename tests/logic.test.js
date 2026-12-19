@@ -1,0 +1,21 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { filterBoard, filterEvents, initials, resolveRoute, wrapIndex } from "../src/logic.js";
+import { board, events } from "../src/data.js";
+
+test("navigation defaults to Home", () => assert.equal(resolveRoute(""), "home"));
+test("deep links select the matching section", () => assert.equal(resolveRoute("#events"), "events"));
+test("unknown hashes default to Home", () => assert.equal(resolveRoute("#invalid"), "home"));
+test("carousel wraps forward", () => assert.equal(wrapIndex(5, 5), 0));
+test("carousel wraps backward", () => assert.equal(wrapIndex(-1, 5), 4));
+test("empty carousel has safe index", () => assert.equal(wrapIndex(0, 0), 0));
+test("all events are returned by default", () => assert.equal(filterEvents(events).length, events.length));
+test("event category filter selects matching events", () => assert.deepEqual(filterEvents(events, "Culture").map(event => event.id), ["taste", "miss-asia"]));
+test("unknown event category produces no results", () => assert.deepEqual(filterEvents(events, "Other"), []));
+test("board search is case-insensitive", () => assert.equal(filterBoard(board, "mAGGIE")[0].name, "Maggie Chen"));
+test("board search supports role and name tokens", () => assert.equal(filterBoard(board, "chen secretary")[0].name, "Maggie Chen"));
+test("board search trims whitespace", () => assert.equal(filterBoard(board, "  secretary   ").length, 1));
+test("role filter combines with query", () => assert.equal(filterBoard(board, "president", "Presidents").length, 2));
+test("group filters can produce empty results", () => assert.equal(filterBoard(board, "maggie", "Advisors").length, 0));
+test("clear search shows full board", () => assert.equal(filterBoard(board).length, board.length));
+test("initials provide compact image fallbacks", () => assert.equal(initials("Maggie Chen"), "MC"));
